@@ -33,29 +33,33 @@ static void mt9805_update_open_wire_status();
 /// @brief 打印电池电压
 static void process_read_cell_voltage()
 {
+#ifdef __DEBUG
 	cmu_status_t* status = get_cmu_status();
 	cmu_config_t* _cmu_cfg = get_cmu_config();
 
 	debug_print("Pack cell voltage shows below:\r\n");
 	for (uint8_t i = 0; i < _cmu_cfg->cell_serial_count; i++)
 		debug_print("cell %d voltage(V): %.2f\r\n", i + 1, VOLTAGE_SCALE * status->cmu_board_cell_voltage[i]);
+#endif
 }
 
 /// @brief 打印GPIO电压，打印VREF电压值
 static void process_read_GPIO_REF_voltage()
 {
+#ifdef __DEBUG
 	cmu_status_t* status = get_cmu_status();
-
 	for (uint8_t i = 0; i < CMU_GPIO_COUNT; i++)
 	{
 		debug_print("GPIO %d voltage is: %.2fV\r\n", i + 1, VOLTAGE_SCALE * status->mt9805_gpio_ref_voltage[i]);
 	}
 	debug_print("VREF2 voltage is: %.2fV\r\n", VOLTAGE_SCALE * status->mt9805_gpio_ref_voltage[CMU_GPIO_COUNT]);
+#endif
 }
 
 /// @brief 打印NTC温度值
 static void process_read_ntc_temp()
 {
+#ifdef __DEBUG
 	// 根据GPIO口电压值计算得到NTC所处的温度
 	cmu_status_t* _cmu_status = get_cmu_status();
 
@@ -67,11 +71,13 @@ static void process_read_ntc_temp()
 		else
 			debug_print("NTC %d is not connected\r\n", i + 1);
 	}
+#endif
 }
 
 /// @brief 打印均衡状态
 static void process_read_balance_state()
 {
+#ifdef __DEBUG
 	cmu_status_t* status = get_cmu_status();
 
 	debug_print("Read balance state shows below:\r\n");
@@ -80,25 +86,31 @@ static void process_read_balance_state()
 	{
 		debug_print("Cell %d balance state [ON/OFF]: %s\r\n", i + 1, (status->MT9805_DCC & 0x01 << i) ? "ON" : "OFF");
 	}
+#endif
 }
 
 /// @brief 打印电池总压
 static void process_read_pack_voltage()
 {
+#ifdef __DEBUG
 	cmu_status_t* status = get_cmu_status();
 	debug_print("Pack voltage is %d(mV)\r\n", status->pack_volt);
+#endif
 }
 
 /// @brief 打印AFE芯片内部温度
 static void process_read_chip_temp()
 {
+#ifdef __DEBUG
 	cmu_status_t* status = get_cmu_status();
 	debug_print("MT9805 chip temp is %d(℃)\r\n", status->chip_temp);
+#endif
 }
 
 /// @brief 打印电芯连线状态
 static void process_read_open_wire_status()
 {
+#ifdef __DEBUG
 	cmu_status_t* status = get_cmu_status();
 	cmu_config_t* config = get_cmu_config();
 
@@ -110,7 +122,7 @@ static void process_read_open_wire_status()
 			debug_print("cell %d is open wire\r\n", i + 1);
 		flag <<= 1;
 	}
-	
+#endif
 }
 
 
@@ -275,7 +287,7 @@ static void mt9805_update_aux_register()
 
 	MT9805_Awake(isochipSize);
 	MT9805_CmdOption(ADAX, CMD_BITS_MD_7K_3K, 0, 0, 0, CMD_BITS_CHG_1to9_2ndREF);
-	XMC_Delay(18);
+	XMC_Delay(20);
 	MT9805_Awake(isochipSize);
 	MT9805_Read_AuxReg(isochipSize, AUXREG_A_Group); // 读取GPIO1,2,3电压
 	MT9805_Read_AuxReg(isochipSize, AUXREG_B_Group); // 读取GPIO4电压

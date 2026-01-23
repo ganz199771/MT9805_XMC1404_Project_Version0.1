@@ -25,29 +25,45 @@
 // #define CMU_ID 0x0A
 // #define CMU_BALANCE_DEFAULT_START_VOLT 3.6f // 默认均衡开启电压3.6V
 
-//配置2
+// //配置2
+// #define CELL_TYPE Ternary_lithium  /* 三元锂 */
+// #define CELL_CODE "xxxx-0.3Ah"
+// #define CELL_SOURCE "xxxx"
+// #define PACK_CODE "IG_PACK 14.4Wh"
+// #define CELL_SERIAL_COUNT 13
+// #define PACK_CAPCITY 5
+// #define HARDWARE_VERSION 1
+// #define SOFTWARE_VERSION 1
+// #define AFE_NAME "MT9805"
+// #define OV_LIMIT 4.2f /* 过压阈值4.2V */
+// #define UV_LIMIT 3.0f /* 欠压阈值3.0f */
+// #define NTC_COUNT 4
+// #define NTC_CODE "10K 3950"
+// #define CMU_ID 0x0B
+// #define CMU_BALANCE_DEFAULT_START_VOLT 4.0f // 默认均衡开启电压4.0V
+
+// 配置3
 #define CELL_TYPE Ternary_lithium  /* 三元锂 */
-#define CELL_CODE "xxxx-0.3Ah"
-#define CELL_SOURCE "xxxx"
-#define PACK_CODE "IG_PACK 14.4Wh"
+#define CELL_CODE "INP24.8256106A-115.8Ah"
+#define CELL_SOURCE "国轩高科"
+#define PACK_CODE "IG_PACK 5.2kWh"
 #define CELL_SERIAL_COUNT 13
-#define PACK_CAPCITY 5
+#define PACK_CAPCITY 118
 #define HARDWARE_VERSION 1
-#define SOFTWARE_VERSION 1
+#define SOFTWARE_VERSION 2
 #define AFE_NAME "MT9805"
-#define OV_LIMIT 4.2f /* 过压阈值4.2V */
-#define UV_LIMIT 3.0f /* 欠压阈值3.0f */
+#define OV_LIMIT 4.2f /* 过压阈值 */
+#define UV_LIMIT 3.4f /* 欠压阈值 */
 #define NTC_COUNT 4
 #define NTC_CODE "10K 3950"
-#define CMU_ID 0x0B
-#define CMU_BALANCE_DEFAULT_START_VOLT 4.0f // 默认均衡开启电压4.0V
-
+#define CMU_ID 0x0C
+#define CMU_BALANCE_DEFAULT_START_VOLT 4.0f
 
 #define RS485_FRAME_MAGIC_BYTE1 0x49 /* "I" */
 #define RS485_FRAME_MAGIC_BYTE2 0x47 /* "G" */
 
 #define CMU_SOFT_REV 0x01
-#define CMU_CONFIG_FIXHEAD 0x49474943
+#define CMU_CONFIG_FIXHEAD 0x49474947
 
 #define INVALID_CMU_ID 0xff
 #define HOST_ID 0x01
