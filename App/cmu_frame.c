@@ -647,12 +647,16 @@ void cmu_reply(enum cmu_cmd_type cmd_reply)
         /* 填充电芯电压，单位mV */
         for (uint8_t i = 0; i < CELL_SERIAL_COUNT; i++)
         {
+            if(_cmu_status.cmu_board_cell_voltage[i] == 0xffff)
+                break;
             cmu_reply_buffer[6 + 2 * i] = _cmu_status.cmu_board_cell_voltage[i] >> 8;
             cmu_reply_buffer[6 + 2 * i + 1] = _cmu_status.cmu_board_cell_voltage[i] & 0xff;
         }
         /* 填充NTC温度 */
         for (uint8_t i = 0; i < CMU_NTC_NUM; i++)
         {
+            if(_cmu_status.cmu_board_ntc_temp_result[i] == NO_NTC_VALUE)
+                break;
             cmu_reply_buffer[6 + CELL_SERIAL_COUNT * 2 + 2 * i] = _cmu_status.cmu_board_ntc_temp_result[i] >> 8;
             cmu_reply_buffer[6 + CELL_SERIAL_COUNT * 2 + 2 * i + 1] = _cmu_status.cmu_board_ntc_temp_result[i] & 0xff;
         }

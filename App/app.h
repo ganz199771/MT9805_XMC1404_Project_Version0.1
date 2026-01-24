@@ -13,6 +13,9 @@
 
 #define CMU_USE_CANOPEN 0
 
+#define MT9805_REF2_VOLT_MIN 2980 /* 下限 2.98V */
+#define MT9805_REF2_VOLT_MAX 3020 /* 上限 3.02V */
+
 extern uint8_t ADC_Freq;
 
 /// @brief 处理来自主机的任务

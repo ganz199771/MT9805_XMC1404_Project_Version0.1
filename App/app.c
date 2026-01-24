@@ -314,9 +314,10 @@ static void mt9805_update_aux_register()
 	{
 		// 当NTC没有接，会使得NTC位置电压接近上拉电压3.3V
 		if((mt9805_gpiox_adc_val[i] > mt9805_3v3_ref_adc_val - 300) && (mt9805_gpiox_adc_val[i] < mt9805_3v3_ref_adc_val + 300))
-		{
 			_cmu_status->cmu_board_ntc_temp_result[i] = NO_NTC_VALUE;
-		}
+		// 如果ADC转换正常，MT9805内部REF2电压应该在2.980V~3.020V
+		else if(MT9805DataBase[0].REF / 10 < MT9805_REF2_VOLT_MIN || MT9805DataBase[0].REF / 10 > MT9805_REF2_VOLT_MAX) 
+			_cmu_status->cmu_board_ntc_temp_result[i] = NO_NTC_VALUE;
 		else // 正常情况，接了NTC
 		{
 			float ntc_res = R_VALUE / (1.0f * mt9805_3v3_ref_adc_val / mt9805_gpiox_adc_val[i] - 1); // 单位KΩ
