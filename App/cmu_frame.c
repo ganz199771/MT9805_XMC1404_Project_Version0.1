@@ -58,11 +58,12 @@ static void cmu_init_flash_config(void)
     cfg_data.u8_data[0] = _cmu_config.cell_type;
     cfg_data.u8_data[1] = _cmu_config.cell_serial_count;
     cfg_data.u8_data[2] = _cmu_config.pack_capacity;
-    cfg_data.u8_data[3] = (_cmu_config.cmu_hardware_version << 4 | _cmu_config.cmu_software_version);
+    cfg_data.u8_data[3] = _cmu_config.cmu_hardware_version;
     config_data[1] = cfg_data.u32_data;
 
-    cfg_data.u8_data[0] = _cmu_config.ntc_count;
-    cfg_data.u8_data[1] = cfg_data.u8_data[2] = cfg_data.u8_data[3] = 0xff;
+    cfg_data.u8_data[0] = _cmu_config.cmu_software_version;
+    cfg_data.u8_data[1] = _cmu_config.ntc_count;
+    cfg_data.u8_data[2] = cfg_data.u8_data[3] = 0xff;
     config_data[2] = cfg_data.u32_data;
 
     config_data[3] = 0xffffffff;
@@ -171,12 +172,12 @@ static void read_config_file_from_flash(void)
     _cmu_config.cell_type = cfg_data.u8_data[0];
     _cmu_config.cell_serial_count = cfg_data.u8_data[1];
     _cmu_config.pack_capacity = cfg_data.u8_data[2];
-    _cmu_config.cmu_hardware_version =  cfg_data.u8_data[3] >> 4;
-    _cmu_config.cmu_software_version = cfg_data.u8_data[3] & 0x0f; // 低4bit
+    _cmu_config.cmu_hardware_version = cfg_data.u8_data[3];
 
     /* 读取NTC count */
     cfg_data.u32_data = cmu_config_buf[2];
-    _cmu_config.ntc_count = cfg_data.u8_data[0];
+    _cmu_config.cmu_software_version = cfg_data.u8_data[0]; // 低4bit
+    _cmu_config.ntc_count = cfg_data.u8_data[1];
 
     // 开始读取NTC_code[16]
     XMC_FLASH_ReadBlocks(XMC_SECTOR_ADDR + sizeof(uint32_t) * XMC_FLASH_WORDS_PER_BLOCK * 1, cmu_config_buf, 1);
@@ -559,7 +560,7 @@ void cmu_reply(enum cmu_cmd_type cmd_reply)
         cmu_reply_buffer[sizeof(cmu_config_t) + 6] = crc16_rslt >> 8;
         cmu_reply_buffer[sizeof(cmu_config_t) + 7] = crc16_rslt & 0xff;
 
-        cmu_transmit_frame(cmu_reply_buffer, sizeof(cmu_config_t) + 8);
+        cmu_transmit_frame(cmu_reply_buffer, sizeof(cmu_config_t) + CMU_FRAME_NO_DATA_LEN + 2);
         break;
 
     case Read_Cell_Code_String: // 读取电芯型号
@@ -570,7 +571,7 @@ void cmu_reply(enum cmu_cmd_type cmd_reply)
         cmu_reply_buffer[6 + cmu_reply_buffer[5]] = crc16_rslt >> 8;
         cmu_reply_buffer[6 + cmu_reply_buffer[5] + 1] = crc16_rslt & 0xff;
 
-        cmu_transmit_frame(cmu_reply_buffer, 6 + cmu_reply_buffer[5] + 2);
+        cmu_transmit_frame(cmu_reply_buffer, cmu_reply_buffer[5] + CMU_FRAME_NO_DATA_LEN + 2);
         break;
 
     case Read_Pack_Code_String: // 读取电池代号
@@ -581,7 +582,7 @@ void cmu_reply(enum cmu_cmd_type cmd_reply)
         cmu_reply_buffer[6 + cmu_reply_buffer[5]] = crc16_rslt >> 8;
         cmu_reply_buffer[6 + cmu_reply_buffer[5] + 1] = crc16_rslt & 0xff;
 
-        cmu_transmit_frame(cmu_reply_buffer, 6 + cmu_reply_buffer[5] + 2);
+        cmu_transmit_frame(cmu_reply_buffer, cmu_reply_buffer[5] + CMU_FRAME_NO_DATA_LEN + 2);
         break;
 
     case Read_Cell_Serial_Count: // 读取电芯数量串数
@@ -607,14 +608,15 @@ void cmu_reply(enum cmu_cmd_type cmd_reply)
         break;
 
     case Read_CMU_Version: // 读取 硬件版本[7:4]，软件版本[3:0]
-        cmu_reply_buffer[5] = 1;
-        cmu_reply_buffer[6] = _cmu_config.cmu_hardware_version << 4 | _cmu_config.cmu_software_version;
+        cmu_reply_buffer[5] = 2;
+        cmu_reply_buffer[6] = _cmu_config.cmu_hardware_version;
+        cmu_reply_buffer[7] = _cmu_config.cmu_software_version;
 
-        crc16_rslt = CRC16_MODBUS(cmu_reply_buffer, 7);
-        cmu_reply_buffer[7] = crc16_rslt >> 8;
-        cmu_reply_buffer[8] = crc16_rslt & 0xff;
+        crc16_rslt = CRC16_MODBUS(cmu_reply_buffer, 8);
+        cmu_reply_buffer[8] = crc16_rslt >> 8;
+        cmu_reply_buffer[9] = crc16_rslt & 0xff;
 
-        cmu_transmit_frame(cmu_reply_buffer, 9);
+        cmu_transmit_frame(cmu_reply_buffer, 10);
         break;
 
     case Read_CMU_AFE_Code_String: // 读取AFE型号
