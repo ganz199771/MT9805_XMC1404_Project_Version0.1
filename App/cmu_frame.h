@@ -56,14 +56,14 @@
 #define UV_LIMIT 3.4f /* 欠压阈值 */
 #define NTC_COUNT 4
 #define NTC_CODE "10K 3950"
-#define CMU_ID 0x0C
+#define CMU_ID 0x0B
 #define CMU_BALANCE_DEFAULT_START_VOLT 4.0f
 
 #define RS485_FRAME_MAGIC_BYTE1 0x49 /* "I" */
 #define RS485_FRAME_MAGIC_BYTE2 0x47 /* "G" */
 
 #define CMU_SOFT_REV 0x01
-#define CMU_CONFIG_FIXHEAD 0x49474947
+#define CMU_CONFIG_FIXHEAD 0x49474940
 
 #define INVALID_CMU_ID 0xff
 #define HOST_ID 0x01
