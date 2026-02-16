@@ -322,7 +322,7 @@ static void cmu_config_print(void)
     debug_print("balance precision: %.2f(V)\r\n", VOLTAGE_SCALE * p_cfg->balance_precision);
 }
 
-void cmu_config_init(void)
+void cmu_init(void)
 {
     uint32_t cmu_config_buf[4] = {0};
     // 对于XMC1404来说，一个word是4个字节，1个block是4个word，对应于16个字节
@@ -393,7 +393,7 @@ void clear_list_insert_flag()
 
 #endif
 
-static void cmu_exec_command(cmu_rs485_frame_t* frame)
+static void cmu_store_frame(cmu_rs485_frame_t* frame)
 {
 #ifdef RX_WITH_LIST
     uint8_t* rx_buffer = AllocateBlock(_cmu_mempool);
@@ -484,7 +484,7 @@ void RS485_Node_RECEIVE_EVENT_HANDLER(void)
             // CRC校验通过, rx_frame合法
             rx_pos = 0;
             rx_frame.data = &cmu_rx_buffer[6];
-            cmu_exec_command(&rx_frame);
+            cmu_store_frame(&rx_frame);
             return;
         }
     }

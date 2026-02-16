@@ -22,9 +22,9 @@ extern uint8_t ADC_Freq;
 /// @param  
 void process_command(void);
 
-/// @brief MT9805后台工作
+/// @brief CMU后台工作
 /// @param  
-void mt9805_background_work(void);
+void cmu_background_work(void);
 
 /// @brief 更新CANOPEN TPDO的映射参数数据
 /// @param  

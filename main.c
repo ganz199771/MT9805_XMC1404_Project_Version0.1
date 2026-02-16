@@ -112,16 +112,7 @@ static void cmu_board_timer_init(void)
     NVIC_SetPriority(CCU40_0_IRQn, 3U);
     NVIC_EnableIRQ(CCU40_0_IRQn);
 
-    XMC_CCU4_SLICE_StartTimer(HardTimer_HW);
-    NVIC_SetPriority(CCU40_1_IRQn, 3U);
-    NVIC_EnableIRQ(CCU40_1_IRQn);
-
     printf("CMU timer initialized.\r\n");
-}
-
-// 定时器中断函数，每100ms执行一次
-void ccu4_0_SR1_INTERRUPT_HANDLER(void)
-{
 }
 
 int main(void)
@@ -146,7 +137,7 @@ int main(void)
     cmu_board_usic_init();
     cmu_board_can_init();
     cmu_board_timer_init();
-    cmu_config_init();
+    cmu_init();
 
     MT9805_GlobeVaribleInit(1); // 1个XMC1404只通过SPI连接1个MT9805
 
@@ -156,9 +147,6 @@ int main(void)
     setState(&cmu_CANOpen_slave_Data, Initialisation);	// 设置为初始化状态
     setState(&cmu_CANOpen_slave_Data, Operational);	    // 进入操作状态
 #endif
-    
-    mt9805_background_work();
-    pack_show_basic_info();
 
     while(1)
     {
@@ -168,7 +156,7 @@ int main(void)
         if(ticks >= 100)
         {
             ticks = 0;
-            mt9805_background_work();
+            cmu_background_work();
         }
     }
 

@@ -303,24 +303,24 @@ static void mt9805_update_aux_register()
 	_cmu_status->mt9805_gpio_ref_voltage[CMU_GPIO_COUNT] = MT9805DataBase[0].REF / 10; // MT9805单位100uV，转成mV
 
 	uint16_t mt9805_gpiox_adc_val[4];
-	uint16_t mt9805_3v3_ref_adc_val;
+	uint16_t mt9805_5v_ref_adc_val;
 	mt9805_gpiox_adc_val[0] = (MT9805DataBase[0].GPIO_Voltage[MT9805_GPIO_1]); // 测量NTC的电压值
 	mt9805_gpiox_adc_val[1] = (MT9805DataBase[0].GPIO_Voltage[MT9805_GPIO_2]);
 	mt9805_gpiox_adc_val[2] = (MT9805DataBase[0].GPIO_Voltage[MT9805_GPIO_3]); 
 	mt9805_gpiox_adc_val[3] = (MT9805DataBase[0].GPIO_Voltage[MT9805_GPIO_4]); 
-	mt9805_3v3_ref_adc_val = (MT9805DataBase[0].GPIO_Voltage[MT9805_GPIO_6]); // 测量3V3供电电压的ADC值
+	mt9805_5v_ref_adc_val = (MT9805DataBase[0].GPIO_Voltage[MT9805_GPIO_6]); // 测量5V供电电压的ADC值
 	
 	for (uint8_t i = 0; i < NTC_COUNT; i++)
 	{
-		// 当NTC没有接，会使得NTC位置电压接近上拉电压3.3V
-		if((mt9805_gpiox_adc_val[i] > mt9805_3v3_ref_adc_val - 300) && (mt9805_gpiox_adc_val[i] < mt9805_3v3_ref_adc_val + 300))
+		// 当NTC没有接，会使得NTC位置电压接近上拉电压5V
+		if((mt9805_gpiox_adc_val[i] > mt9805_5v_ref_adc_val - 300) && (mt9805_gpiox_adc_val[i] < mt9805_5v_ref_adc_val + 300))
 			_cmu_status->cmu_board_ntc_temp_result[i] = NO_NTC_VALUE;
 		// 如果ADC转换正常，MT9805内部REF2电压应该在2.980V~3.020V
 		else if(MT9805DataBase[0].REF / 10 < MT9805_REF2_VOLT_MIN || MT9805DataBase[0].REF / 10 > MT9805_REF2_VOLT_MAX) 
 			_cmu_status->cmu_board_ntc_temp_result[i] = NO_NTC_VALUE;
 		else // 正常情况，接了NTC
 		{
-			float ntc_res = R_VALUE / (1.0f * mt9805_3v3_ref_adc_val / mt9805_gpiox_adc_val[i] - 1); // 单位KΩ
+			float ntc_res = R_VALUE / (1.0f * mt9805_5v_ref_adc_val / mt9805_gpiox_adc_val[i] - 1); // 单位KΩ
 			_cmu_status->cmu_board_ntc_temp_result[i] = NTC_res_calc_temp(ntc_res); // 更新NTC温度
 		}
 	}
@@ -465,9 +465,9 @@ static void cmu_board_start_heat(uint8_t heat_until)
 }
 
 
-/// @brief MT9805后台工作
+/// @brief cmu后台工作
 /// @param  
-void mt9805_background_work(void)
+void cmu_background_work(void)
 {
 	static uint8_t s_call_times = 0;
 
@@ -529,53 +529,16 @@ void process_command(void)
 	case Read_Cell_OV_UV_Limit:
 	case Read_NTC_Info:
 	case Read_Balance_Config:
-		cmu_reply(cmd_type);
-		break;
-
-	case Read_Pack_State: /* 读取PACK状态 */
-		process_read_cell_voltage(); /* 更新电芯电压 */
-		process_read_balance_state(); /* 更新均衡状态 */
-		process_read_ntc_temp(); /* 更新NTC温度 */
-		cmu_reply(Read_Pack_State);
-		break;
-
+	case Read_Pack_State:
 	case Read_Balance_State:
-		process_read_balance_state();
-		cmu_reply(Read_Balance_State);
-		break;
-
 	case Read_all_cell_Voltage:
-		process_read_cell_voltage();
-		cmu_reply(Read_all_cell_Voltage); // 发送有效数据 MT9805DataBase[0].VoltageData[x] 
-		break;
-
 	case Read_all_gpio_Voltage:
-		process_read_GPIO_REF_voltage();
-		cmu_reply(Read_all_gpio_Voltage); // 发送有效数据：GPIO引脚电压或者参考电压
-		break;
-
 	case Read_all_NTC_Temp:
-		process_read_ntc_temp();
-		cmu_reply(Read_all_NTC_Temp);
-		break;
-
 	case Read_cell_OV_UV_status:
-		cmu_reply(Read_cell_OV_UV_status);
-		break;
-
 	case Read_Pack_Voltage:
-		process_read_pack_voltage();
-		cmu_reply(Read_Pack_Voltage);
-		break;
-
 	case Read_ChipTEMP:
-		process_read_chip_temp();
-		cmu_reply(Read_ChipTEMP);
-		break;
-
 	case Open_circuit_inspection:
-		process_read_open_wire_status();
-		cmu_reply(Open_circuit_inspection);
+		cmu_reply(cmd_type);
 		break;
 	
 	case Control_Balance:

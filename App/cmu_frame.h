@@ -63,7 +63,7 @@
 #define RS485_FRAME_MAGIC_BYTE2 0x47 /* "G" */
 
 #define CMU_SOFT_REV 0x01
-#define CMU_CONFIG_FIXHEAD 0x49474940
+#define CMU_CONFIG_FIXHEAD 0x49474947
 
 #define INVALID_CMU_ID 0xff
 #define HOST_ID 0x01
@@ -220,17 +220,9 @@ cmu_status_t* get_cmu_status(void);
 /// @return 
 cmu_config_t* get_cmu_config(void);
 
-/// @brief 新的OV写入到Flash
+/// @brief 初始化CMU
 /// @param  
-void update_flash_ov_limit(void);
-
-/// @brief 新的OV写入到Flash
-/// @param  
-void update_flash_uv_limit(void);
-
-/// @brief 初始化CMU状态结构体
-/// @param  
-void cmu_config_init(void);
+void cmu_init(void);
 
 #ifndef RX_WITH_LIST
 /// @brief 当前是否接收到一帧命令
